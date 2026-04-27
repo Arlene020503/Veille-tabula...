@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leçon : tabula-py, Camelot et pdfplumber</title>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav>
+    <ul>
+        <li><a href="#definition">Définition</a></li>
+        <li><a href="#tabula">tabula-py</a></li>
+        <li><a href="#camelot">Camelot</a></li>
+        <li><a href="#pdfplumber">pdfplumber</a></li>
+        <li><a href="#conclusion">Conclusion</a></li>
+    </ul>
+</nav>
+
+<!-- Intro -->
+<section id="definition">
+    <h1>Leçon : tabula-py, Camelot et pdfplumber</h1>
+    <p>
+        tabula-py, Camelot et pdfplumber sont trois bibliothèques Python 
+        permettant d'extraire du texte ou des tableaux à partir de fichiers PDF.
+        Ces outils sont essentiels dans le domaine de la data science et de l'automatisation,
+        car les PDF sont un format courant pour les documents numériques, mais difficile à analyser automatiquement.
+    </p>
+    <p>
+        Elles sont utilisées pour analyser des factures, CV, relevés bancaires,
+        rapports et autres documents numériques. Par exemple, dans un contexte professionnel,
+        on peut extraire des données financières d'un rapport PDF pour les intégrer dans une base de données.
+    </p>
+    <p>
+        <strong>Termes clés :</strong> L'extraction de données PDF implique des concepts comme l'OCR (reconnaissance optique de caractères)
+        pour les PDF scannés, ou l'analyse de la structure interne des PDF (qui sont basés sur PostScript).
+        Ces bibliothèques utilisent des techniques comme la détection de grilles (lattice) ou de flux de texte (stream).
+    </p>
+</section>
+
+<!-- Tabula -->
+<section id="tabula">
+    <h2>1. tabula-py</h2>
+
+    <h3>Définition</h3>
+    <p>Bibliothèque Python basée sur Tabula (Java) pour lire les tableaux PDF. Tabula est un outil open-source développé par l'équipe de Mediadrive, et tabula-py est son wrapper Python. Elle utilise Java sous le capot pour analyser la structure des PDF et extraire les tableaux sous forme de DataFrames pandas.</p>
+
+    <h3>Avantages</h3>
+    <ul>
+        <li><strong>Simple à utiliser :</strong> Installation facile via pip, et API intuitive avec une seule fonction principale.</li>
+        <li><strong>Rapide :</strong> Performante pour des PDF simples, car elle repose sur des algorithmes optimisés de Tabula.</li>
+        <li><strong>Compatible avec pandas :</strong> Retourne directement des DataFrames, facilitant l'intégration avec l'écosystème data science Python (numpy, matplotlib, etc.).</li>
+        <li><strong>Support multi-pages :</strong> Peut extraire de plusieurs pages en une fois.</li>
+    </ul>
+
+    <h3>Limites</h3>
+    <ul>
+        <li><strong>Java obligatoire :</strong> Nécessite une installation de Java (JRE), ce qui peut compliquer le déploiement sur certaines plateformes.</li>
+        <li><strong>Moins précis sur PDF complexes :</strong> Struggles avec les PDF scannés ou ceux avec des tableaux non structurés (ex. colonnes irrégulières).</li>
+        <li><strong>Dépendance externe :</strong> Moins flexible pour des extractions personnalisées.</li>
+    </ul>
+
+    <h3>Exemple</h3>
+<code>
+import tabula
+
+# Exemple basique : extraire tous les tableaux de la page 1
+tables = tabula.read_pdf("document.pdf", pages=1)
+print(tables)
+
+# Exemple avancé : spécifier une zone (x1, y1, x2, y2) pour extraire un tableau précis
+tables = tabula.read_pdf("document.pdf", pages=1, area=(100, 50, 300, 200))
+print(tables[0])  # Affiche le premier tableau extrait
+</code>
+    <p><strong>Cas d'usage :</strong> Idéal pour des rapports financiers simples ou des tableaux de données statistiques dans des PDF générés par des logiciels comme Excel.</p>
+</section>
+
+<!-- Camelot -->
+<section id="camelot">
+    <h2>2. Camelot</h2>
+
+    <h3>Définition</h3>
+    <p>Bibliothèque spécialisée dans l'extraction de tableaux PDF, développée par Social Cops. Elle utilise des algorithmes avancés pour détecter et extraire les tableaux, en distinguant deux modes principaux : lattice (pour les tableaux avec des lignes visibles) et stream (pour les tableaux sans lignes, basés sur l'espacement du texte).</p>
+
+    <h3>Avantages</h3>
+    <ul>
+        <li><strong>Très précis :</strong> Utilise des techniques de vision par ordinateur pour analyser la géométrie des PDF, offrant une précision supérieure à tabula-py.</li>
+        <li><strong>Mode lattice et stream :</strong> Lattice détecte les lignes et colonnes via des algorithmes de détection d'arêtes ; stream analyse les espaces entre mots pour reconstituer les tableaux.</li>
+        <li><strong>Excellent pour rapports :</strong> Performant sur des PDF professionnels comme ceux de banques ou d'entreprises, avec support pour l'export en CSV, Excel, etc.</li>
+        <li><strong>Analyse de qualité :</strong> Fournit des métriques de précision pour chaque extraction.</li>
+    </ul>
+
+    <h3>Limites</h3>
+    <ul>
+        <li><strong>Fonctionne mieux sur PDF texte :</strong> Moins efficace sur les PDF scannés sans OCR préalable.</li>
+        <li><strong>Installation parfois complexe :</strong> Dépend de bibliothèques comme OpenCV et Ghostscript, ce qui peut poser des problèmes sur Windows.</li>
+        <li><strong>Ressources intensives :</strong> Plus lent que tabula-py pour de gros volumes.</li>
+    </ul>
+
+    <h3>Exemple</h3>
+<code>
+import camelot
+
+# Exemple basique : extraire avec mode automatique
+tables = camelot.read_pdf("document.pdf")
+print(tables[0].df)  # DataFrame du premier tableau
+
+# Exemple avancé : utiliser le mode lattice pour un tableau avec lignes
+tables = camelot.read_pdf("document.pdf", flavor='lattice', pages='1')
+for table in tables:
+    print(table.df)  # Affiche tous les tableaux
+    table.to_csv('tableau.csv')  # Export en CSV
+</code>
+    <p><strong>Cas d'usage :</strong> Parfait pour extraire des données tabulaires de rapports annuels, factures détaillées ou analyses de marché, où la précision est critique.</p>
+</section>
+
+<!-- pdfplumber -->
+<section id="pdfplumber">
+    <h2>3. pdfplumber</h2>
+
+    <h3>Définition</h3>
+    <p>Bibliothèque puissante pour extraire texte, tableaux et positions dans un PDF, créée par Joshua Tauberer. Contrairement aux autres, elle ne se limite pas aux tableaux : elle permet d'extraire du texte avec ses coordonnées (x, y), de détecter les caractères, et même de travailler avec des PDF annotés ou scannés via OCR.</p>
+
+    <h3>Avantages</h3>
+    <ul>
+        <li><strong>Très flexible :</strong> Offre un contrôle fin sur l'extraction, comme spécifier des zones précises ou extraire des éléments visuels.</li>
+        <li><strong>Bon pour texte brut :</strong> Excellent pour extraire du texte simple ou structuré, avec préservation des sauts de ligne et espaces.</li>
+        <li><strong>Extraction avancée :</strong> Supporte l'extraction de tableaux via des méthodes comme find_tables(), et permet de dessiner des rectangles sur le PDF pour cibler des zones.</li>
+        <li><strong>Intégration OCR :</strong> Peut être combiné avec Tesseract pour traiter les PDF images.</li>
+    </ul>
+
+    <h3>Limites</h3>
+    <ul>
+        <li><strong>Plus technique :</strong> Nécessite une compréhension des coordonnées PDF et des objets internes (pages, chars, etc.).</li>
+        <li><strong>Plus de code nécessaire :</strong> Moins "plug-and-play" que tabula-py ; souvent besoin de boucles et conditions.</li>
+        <li><strong>Performance :</strong> Plus lent pour de gros PDF sans optimisation.</li>
+    </ul>
+
+    <h3>Exemple</h3>
+<code>
+import pdfplumber
+
+# Exemple basique : extraire texte de la première page
+with pdfplumber.open("document.pdf") as pdf:
+    page = pdf.pages[0]
+    text = page.extract_text()
+    print(text)
+
+# Exemple avancé : extraire un tableau spécifique avec coordonnées
+with pdfplumber.open("document.pdf") as pdf:
+    page = pdf.pages[0]
+    # Définir une zone (bbox) pour extraire un tableau
+    bbox = (50, 100, 500, 300)  # x0, y0, x1, y1
+    cropped_page = page.crop(bbox)
+    table = cropped_page.extract_table()
+    print(table)
+</code>
+    <p><strong>Cas d'usage :</strong> Utile pour des tâches complexes comme analyser des formulaires, extraire des signatures, ou traiter des PDF multi-colonnes dans des journaux ou livres numérisés.</p>
+</section>
+
+<!-- Conclusion -->
+<section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>
+        Ces trois outils servent à lire les PDF en Python, chacun avec ses forces dans l'écosystème de la data science.
+        Le choix dépend du type de document (texte natif vs. scanné), de la complexité des tableaux, et des besoins en performance ou précision.
+    </p>
+
+    <ul>
+        <li><strong>tabula-py :</strong> Simple et rapide pour débutants, idéal pour des extractions basiques de tableaux dans des PDF générés par des outils bureautiques.</li>
+        <li><strong>Camelot :</strong> Meilleur pour tableaux complexes, avec une précision élevée grâce à ses modes lattice/stream, parfait pour des analyses professionnelles.</li>
+        <li><strong>pdfplumber :</strong> Meilleur pour extraction avancée, offrant flexibilité pour texte, positions et tableaux personnalisés, adapté aux projets nécessitant un contrôle fin.</li>
+    </ul>
+
+    <p>
+        <strong>Comparaison globale :</strong> tabula-py est le plus accessible, Camelot le plus spécialisé en tableaux, et pdfplumber le plus polyvalent.
+        Pour des workflows automatisés, combinez-les avec pandas pour le nettoyage des données et matplotlib pour la visualisation.
+    </p>
+    <p>
+        <strong>Termes avancés :</strong> Pensez à l'OCR pour les PDF images, aux DataFrames pour la manipulation, et à l'intégration avec des APIs comme Google Cloud Vision pour des cas extrêmes.
+    </p>
+</section>
+
+<footer>
+    Veille - Extraction PDF en Python
+</footer>
+
+</body>
+</html>
